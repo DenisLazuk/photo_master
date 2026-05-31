@@ -72,3 +72,9 @@ dmypy.json
 *.log
 output/
 tmp/
+
+# photo_master runtime artifacts
+photo_master_cache.sqlite
+photo_master_thumbs/
+models/
+*.onnx
