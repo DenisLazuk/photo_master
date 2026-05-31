@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     # Immich exposes 'thumbnail' (small) and 'preview' (larger) sizes.
     thumbnail_size: str = Field(default="thumbnail", validation_alias="THUMBNAIL_SIZE")
 
+    # OCR languages (Tesseract codes joined by '+') and an optional custom
+    # tessdata directory. When empty, a local ./tessdata folder is used if
+    # present, otherwise Tesseract's bundled data.
+    ocr_lang: str = Field(default="eng+rus", validation_alias="OCR_LANG")
+    tessdata_dir: str = Field(default="", validation_alias="TESSDATA_DIR")
+
     blur_threshold: float = Field(default=100.0, validation_alias="BLUR_THRESHOLD")
     dark_threshold: float = Field(default=40.0, validation_alias="DARK_THRESHOLD")
 

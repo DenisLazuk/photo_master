@@ -83,3 +83,6 @@ models/
 # Immich deployment data (large / local only)
 deploy/immich/library/
 deploy/immich/postgres/
+
+# Tesseract language data (downloaded, large binaries)
+tessdata/

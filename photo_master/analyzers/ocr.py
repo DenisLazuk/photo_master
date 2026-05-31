@@ -7,6 +7,7 @@ back to heuristics that do not depend on text extraction.
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -26,6 +27,38 @@ _WINDOWS_CANDIDATES = (
     r"C:\Program Files\Tesseract-OCR\tesseract.exe",
     r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
 )
+
+# Project-local language data, used when no TESSDATA_DIR is configured.
+_PROJECT_TESSDATA = Path("tessdata")
+
+
+def _resolve_tessdata_dir() -> Path | None:
+    from ..config import get_settings
+
+    configured = get_settings().tessdata_dir
+    if configured and Path(configured).is_dir():
+        return Path(configured)
+    if _PROJECT_TESSDATA.is_dir():
+        return _PROJECT_TESSDATA
+    return None
+
+
+def _configure_tessdata() -> None:
+    """Point Tesseract at the resolved language-data directory.
+
+    Uses TESSDATA_PREFIX rather than the ``--tessdata-dir`` config flag because
+    pytesseract does not strip quotes from config tokens, which breaks paths
+    containing spaces.
+    """
+    tessdata = _resolve_tessdata_dir()
+    if tessdata is not None:
+        os.environ["TESSDATA_PREFIX"] = str(tessdata.resolve())
+
+
+def _lang() -> str:
+    from ..config import get_settings
+
+    return get_settings().ocr_lang or "eng"
 
 
 def _locate_binary() -> None:
@@ -64,7 +97,14 @@ def extract_text(image: Image.Image) -> str:
     """Return OCR text, or empty string if OCR is unavailable."""
     if not ocr_available():
         return ""
+    _configure_tessdata()
+    lang = _lang()
     try:
-        return pytesseract.image_to_string(image)
-    except Exception:  # noqa: BLE001
+        return pytesseract.image_to_string(image, lang=lang)
+    except Exception:  # noqa: BLE001 - e.g. a requested language is missing
+        if lang != "eng":
+            try:
+                return pytesseract.image_to_string(image, lang="eng")
+            except Exception:  # noqa: BLE001
+                return ""
         return ""
