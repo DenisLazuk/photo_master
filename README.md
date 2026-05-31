@@ -29,6 +29,23 @@ Tags use a hierarchy: `quality/blurry`, `quality/dark`, `type/screenshot`,
 `type/document`, `type/meme`, `duplicate`, `aesthetic/high`, `geo/<country>/<city>`.
 Trips become albums named `Trip: <place> (<dates>)`.
 
+## Prerequisite: Immich
+
+`photo_master` talks to a running Immich server. Deployment files are provided
+in [`deploy/immich/`](deploy/immich/) (the official compose file plus a ready
+`.env` with a generated DB password).
+
+Immich requires Docker. On Windows that means installing WSL2 and Docker
+Desktop first. Once Docker is available:
+
+```bash
+cd deploy/immich
+docker compose up -d
+```
+
+Then open `http://localhost:2283`, create the admin account, and generate an
+API key under Account Settings -> API Keys.
+
 ## Setup
 
 ```bash
@@ -72,8 +89,11 @@ thumbnails in `photo_master_thumbs/`, and only unsynced tags/albums are pushed.
 - **OCR** (improves document/meme detection): `pip install pytesseract` and
   install the Tesseract binary. Without it, document/meme detection uses
   brightness/color heuristics and meme detection is effectively disabled.
-- **Aesthetic scoring**: set `AESTHETIC_MODEL_PATH` to a NIMA-style ONNX model
-  (input `[1,3,224,224]` RGB in `[0,1]`, output a 10-way score distribution).
+- **Aesthetic scoring**: generate a NIMA model with
+  `python scripts/convert_nima_to_onnx.py` (see the script header for the
+  one-off build dependencies), then set
+  `AESTHETIC_MODEL_PATH=models/nima_aesthetic.onnx`. The scorer auto-detects
+  NCHW/NHWC input layout and feeds pixels normalised to `[0,1]`.
 - **Offline reverse geocoding** (fills missing places when GPS exists):
   `pip install reverse_geocoder`.
 

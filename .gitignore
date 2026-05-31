@@ -43,6 +43,7 @@ coverage.xml
 # Environments
 .env
 .venv
+.venv-convert/
 env/
 venv/
 ENV/
@@ -78,3 +79,7 @@ photo_master_cache.sqlite
 photo_master_thumbs/
 models/
 *.onnx
+
+# Immich deployment data (large / local only)
+deploy/immich/library/
+deploy/immich/postgres/
