@@ -15,6 +15,8 @@ Terminal-first workflow:
 
 from __future__ import annotations
 
+import sys
+
 import typer
 
 from . import pipeline
@@ -147,7 +149,20 @@ def run() -> None:
     typer.secho("done.", fg=typer.colors.GREEN)
 
 
+def _force_utf8_output() -> None:
+    """Avoid UnicodeEncodeError when printing tag/album names on consoles
+    using a legacy code page (e.g. Windows cp1252)."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
 def main() -> None:
+    _force_utf8_output()
     app()
 
 
