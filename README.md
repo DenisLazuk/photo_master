@@ -51,6 +51,20 @@ is cached in SQLite so each step is idempotent and resumable.
 The steps below assume Windows (the project's primary target) but map directly
 to macOS/Linux.
 
+**Recommended layout on Windows** — keep everything off cloud-synced folders
+(Yandex.Disk, OneDrive, Dropbox). Sync clients corrupt Postgres WAL files and
+slow down large photo libraries.
+
+| What            | Suggested path                          |
+| --------------- | --------------------------------------- |
+| Project code    | `C:\Users\<you>\Software\photo master` |
+| Immich photos   | `C:\immich\library`                     |
+| Immich Postgres | `C:\immich\postgres`                    |
+
+The bundled [`deploy/immich/.env`](deploy/immich/) is already configured for
+`C:/immich/...` paths. Copy [`deploy/immich/example.env`](deploy/immich/example.env)
+to `deploy/immich/.env` and set a random `DB_PASSWORD` if you start fresh.
+
 ### 1. Install prerequisites
 
 - **Python 3.12+** (`winget install Python.Python.3.12`).
@@ -86,10 +100,21 @@ docker compose up -d     # start again
 ### 3. Set up photo_master
 
 ```powershell
+cd "C:\Users\<you>\Software\photo master"
 python -m venv .venv
-.\.venv\Scripts\activate          # Windows
+.\.venv\Scripts\activate          # Windows (see note below if this fails)
 # source .venv/bin/activate       # macOS / Linux
 pip install -r requirements.txt
+pip install pytesseract           # optional, for OCR
+```
+
+On Windows, if `Activate.ps1` fails with *running scripts is disabled*, either
+allow scripts for your user (`Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`)
+or skip activation and call the venv Python directly:
+
+```powershell
+& ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt
+& ".\.venv\Scripts\python.exe" -m photo_master check
 ```
 
 Copy `.env.example` to `.env` and fill in your API key:
@@ -105,7 +130,8 @@ OCR_LANG=eng+rus
 Verify connectivity:
 
 ```powershell
-python -m photo_master check
+& ".\.venv\Scripts\python.exe" -m photo_master check
+# or, after activating the venv:  python -m photo_master check
 ```
 
 ### 4. Get photos into Immich
@@ -130,7 +156,7 @@ background jobs (**Administration -> Jobs**) so thumbnails exist before scanning
 ### 5. Run the pipeline
 
 ```powershell
-python -m photo_master run
+& ".\.venv\Scripts\python.exe" -m photo_master run
 ```
 
 That's the whole workflow. The first run on a large library can take a while
@@ -258,11 +284,28 @@ pip install reverse_geocoder
 
 ## Troubleshooting
 
+- **Immich login: "Incorrect email or password"** — reset the admin password
+  inside the running container (does not wipe photos or the database):
+
+  ```powershell
+  docker exec -it immich_server immich-admin reset-admin-password
+  ```
+
+- **`check` fails with `401 Invalid API key`** — create a fresh key in Immich
+  (**Account Settings → API Keys**), paste it into `.env`, then re-run `check`.
+  Old keys stop working after an Immich reinstall or database reset.
+
 - **`check` fails with "IMMICH_API_KEY is empty"** — fill `IMMICH_API_KEY` in
   `.env`, or confirm `IMMICH_URL` ends with `/api`.
+
 - **`scan` fetched fewer than expected** — Immich had not generated all
   thumbnails yet (common right after a big upload). Re-run `scan`; it is
   idempotent.
+
+- **Immich Postgres won't start / corrupt database** — make sure
+  `DB_DATA_LOCATION` in `deploy/immich/.env` points outside any cloud-sync
+  folder (use `C:/immich/postgres`, not a path under Yandex.Disk).
+
 - **Unicode errors in the terminal** — the CLI forces UTF-8 output, but if your
   console still mangles non-ASCII tag names, run `chcp 65001` first or use
   Windows Terminal.
