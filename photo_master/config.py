@@ -56,6 +56,11 @@ class Settings(BaseSettings):
     trip_geo_gap_km: float = Field(default=100.0, validation_alias="TRIP_GEO_GAP_KM")
     trip_min_photos: int = Field(default=5, validation_alias="TRIP_MIN_PHOTOS")
 
+    # Country albums: ignore countries with fewer than this many photos.
+    country_min_photos: int = Field(
+        default=1, validation_alias="COUNTRY_MIN_PHOTOS"
+    )
+
     @property
     def api_base(self) -> str:
         """Immich API base without a trailing slash."""

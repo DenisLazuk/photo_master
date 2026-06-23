@@ -43,6 +43,7 @@ is cached in SQLite so each step is idempotent and resumable.
 | Aesthetic score   | `aesthetic/high` (>=7), `aesthetic/low` (<=4) |
 | Location          | `geo/<country>` and `geo/<country>/<city>` |
 | Trip              | album `Trip: <place> (<start> - <end>)` |
+| Country           | album per country (e.g. `Грузия`, `Беларусь`, `Россия`) |
 
 ---
 
@@ -167,16 +168,17 @@ because OCR (`classify`) processes every image; see "Performance" below.
 ## Commands
 
 ```text
-python -m photo_master check      # verify Immich connectivity + API key
-python -m photo_master scan       # fetch assets + thumbnails into the local cache
-python -m photo_master classify   # blurry / dark / screenshot / document / meme
-python -m photo_master dedupe     # near-duplicate detection (perceptual hash)
-python -m photo_master trips      # cluster photos into trips
-python -m photo_master geo        # geo tags from EXIF city/country
-python -m photo_master aesthetic  # NIMA aesthetic score (needs a model)
-python -m photo_master sync       # push computed tags + albums to Immich
-python -m photo_master run        # scan -> classify -> dedupe -> trips ->
-                                  # aesthetic -> geo -> sync
+python -m photo_master check          # verify Immich connectivity + API key
+python -m photo_master scan           # fetch assets + thumbnails into the local cache
+python -m photo_master classify       # blurry / dark / screenshot / document / meme
+python -m photo_master dedupe         # near-duplicate detection (perceptual hash)
+python -m photo_master trips          # cluster photos into trips
+python -m photo_master geo            # geo tags from EXIF city/country
+python -m photo_master aesthetic      # NIMA aesthetic score (needs a model)
+python -m photo_master sync           # push tags + trip albums + country albums
+python -m photo_master sync-countries # (re)build one album per country only
+python -m photo_master run            # scan -> classify -> dedupe -> trips ->
+                                      # aesthetic -> geo -> sync
 ```
 
 You can run steps individually and re-run them freely. Results live in the
@@ -213,6 +215,7 @@ API key.
 | `TRIP_TIME_GAP_HOURS`  | `12`                          | New trip when the time gap exceeds this              |
 | `TRIP_GEO_GAP_KM`      | `100.0`                       | New trip when consecutive photos jump this far       |
 | `TRIP_MIN_PHOTOS`      | `5`                           | Ignore trips smaller than this                       |
+| `COUNTRY_MIN_PHOTOS`   | `1`                           | Ignore countries with fewer photos than this for country albums |
 
 ---
 

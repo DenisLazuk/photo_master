@@ -23,7 +23,7 @@ from .db import Cache
 from .geo.enrich import geo_labels, reverse_geocode
 from .imaging import load_bgr, load_gray, load_pil, save_bytes
 from .immich import ImmichClient
-from .sync import sync_albums, sync_tags
+from .sync import sync_albums, sync_country_albums, sync_tags
 
 THUMBS_DIR = Path("photo_master_thumbs")
 
@@ -276,9 +276,18 @@ def run_geo(settings: Settings, cache: Cache) -> dict[str, int]:
     return {"tagged": tagged}
 
 
+def run_sync_countries(
+    settings: Settings, cache: Cache, client: ImmichClient
+) -> dict[str, int]:
+    return sync_country_albums(
+        client, cache, min_photos=settings.country_min_photos
+    )
+
+
 def run_sync(
     settings: Settings, cache: Cache, client: ImmichClient
 ) -> dict[str, Any]:
     tags = sync_tags(client, cache)
     albums = sync_albums(client, cache)
-    return {"tags": tags, "albums": albums}
+    countries = run_sync_countries(settings, cache, client)
+    return {"tags": tags, "albums": albums, "countries": countries}

@@ -9,7 +9,8 @@ Terminal-first workflow:
     photo_master trips       # cluster photos into trips
     photo_master aesthetic   # NIMA aesthetic score (needs an ONNX model)
     photo_master geo         # geo tags from EXIF city/country
-    photo_master sync        # push tags + albums to Immich
+    photo_master sync        # push tags + trip albums + country albums to Immich
+    photo_master sync-countries  # (re)build one album per country
     photo_master run         # scan -> classify -> dedupe -> trips -> geo -> sync
 """
 
@@ -120,11 +121,20 @@ def geo() -> None:
 
 @app.command()
 def sync() -> None:
-    """Push computed tags and trip albums to Immich."""
+    """Push computed tags, trip albums and country albums to Immich."""
     s = get_settings()
     with _cache() as cache, _client() as client:
         result = pipeline.run_sync(s, cache, client)
     typer.echo(f"sync: {result}")
+
+
+@app.command(name="sync-countries")
+def sync_countries() -> None:
+    """Create/update one album per country from EXIF country data."""
+    s = get_settings()
+    with _cache() as cache, _client() as client:
+        result = pipeline.run_sync_countries(s, cache, client)
+    typer.echo(f"sync-countries: {result}")
 
 
 @app.command()

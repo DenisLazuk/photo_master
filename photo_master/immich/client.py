@@ -132,6 +132,10 @@ class ImmichClient:
     def list_tags(self) -> list[dict[str, Any]]:
         return self._json("GET", "/tags")
 
+    def delete_tag(self, tag_id: str) -> None:
+        """Delete a tag, removing it from every asset it was assigned to."""
+        self._request("DELETE", f"/tags/{tag_id}")
+
     def tag_assets(self, tag_id: str, asset_ids: list[str]) -> None:
         """Assign a tag to the given assets (idempotent on the Immich side)."""
         if not asset_ids:
